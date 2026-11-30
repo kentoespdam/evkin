@@ -45,43 +45,62 @@ class HitungPerhitunganReportsHelper
 
             // Process each master report
             foreach ($masterReports as $masterReport) {
+                $formula = $masterReport->formula ?? '';
+                $missingPrevBulanan = self::findMissingPrevKodes($formula, $previousInputs);
+                $missingPrevArchivement = self::findMissingPrevKodes($formula, $decemberLastYearInputs);
+
                 // Calculate nilai from formula
                 $formulaValue = self::replaceKodeWithNilai(
-                    $masterReport->formula ?? '',
+                    $formula,
                     $currentInputs,
                     $previousInputs
                 );
 
-                $nilai = FormulaHelper::evaluateFormula($formulaValue);
+                if (! empty($missingPrevBulanan)) {
+                    $nilai = 0.0;
+                    $nilaiIndicator = 0;
+                    $bobot = $masterReport->weight ?? 0;
+                    $formulaNilaiBobot = "( $bobot * 0 )";
+                    $nilaiBobot = 0.0;
+                } else {
+                    $nilai = FormulaHelper::evaluateFormula($formulaValue);
 
-                // Calculate nilai_indicator from formula_indicator
-                $nilaiIndicator = FormulaIndicatorHelper::evaluateFormula(
-                    $masterReport->formula_indicator ?? '',
-                    $nilai
-                );
+                    // Calculate nilai_indicator from formula_indicator
+                    $nilaiIndicator = FormulaIndicatorHelper::evaluateFormula(
+                        $masterReport->formula_indicator ?? '',
+                        $nilai
+                    );
 
-                $bobot = $masterReport->weight ?? 0;
-                $formulaNilaiBobot = "( $bobot * $nilaiIndicator )";
-                $nilaiBobot = FormulaHelper::evaluateFormula($formulaNilaiBobot);
+                    $bobot = $masterReport->weight ?? 0;
+                    $formulaNilaiBobot = "( $bobot * $nilaiIndicator )";
+                    $nilaiBobot = FormulaHelper::evaluateFormula($formulaNilaiBobot);
+                }
 
                 // Calculate nilai_archivement from formula_archivement
                 $formulaArchivementValue = self::replaceKodeWithNilai(
-                    $masterReport->formula ?? '',
+                    $formula,
                     $yearlyInputs,
                     $decemberLastYearInputs
                 );
 
-                $nilaiArchivement = FormulaHelper::evaluateFormula($formulaArchivementValue);
+                if (! empty($missingPrevArchivement)) {
+                    $nilaiArchivement = 0.0;
+                    $nilaiArchivementIndicator = 0;
+                    $formulaNilaiBobotArchivement = "( $bobot * 0 )";
+                    $nilaiBobotArchivement = 0.0;
+                } else {
+                    $nilaiArchivement = FormulaHelper::evaluateFormula($formulaArchivementValue);
 
-                // Calculate nilai_archivement_indicator
-                $nilaiArchivementIndicator = FormulaIndicatorHelper::evaluateFormula(
-                    $masterReport->formula_indicator ?? '',
-                    $nilaiArchivement
-                );
+                    // Calculate nilai_archivement_indicator
+                    $nilaiArchivementIndicator = FormulaIndicatorHelper::evaluateFormula(
+                        $masterReport->formula_indicator ?? '',
+                        $nilaiArchivement
+                    );
 
-                // New: formula_nilai_bobot_archivement & nilai_bobot_archivement
-                $formulaNilaiBobotArchivement = "( $bobot * $nilaiArchivementIndicator )";
-                $nilaiBobotArchivement = FormulaHelper::evaluateFormula($formulaNilaiBobotArchivement);
+                    // New: formula_nilai_bobot_archivement & nilai_bobot_archivement
+                    $formulaNilaiBobotArchivement = "( $bobot * $nilaiArchivementIndicator )";
+                    $nilaiBobotArchivement = FormulaHelper::evaluateFormula($formulaNilaiBobotArchivement);
+                }
 
                 // Build result array
                 $results[] = [
@@ -182,6 +201,34 @@ class HitungPerhitunganReportsHelper
 
         // Join back with spaces
         return implode(' ', $replacedTokens);
+    }
+
+    /**
+     * Find tokens ending with _Prev in formula that are missing from the inputs array.
+     *
+     * @param  array  $inputs  Associative array of input kode => value
+     * @return array List of missing kode names
+     */
+    public static function findMissingPrevKodes(string $formula, array $inputs): array
+    {
+        if (! str_contains($formula, '_Prev')) {
+            return [];
+        }
+
+        $tokens = explode(' ', $formula);
+        $missing = [];
+
+        foreach ($tokens as $token) {
+            $cleaned = trim($token, " \t\n\r\0\x0B()");
+            if (str_ends_with($cleaned, '_Prev')) {
+                $kode = substr($cleaned, 0, -5);
+                if (! array_key_exists($kode, $inputs)) {
+                    $missing[] = $kode;
+                }
+            }
+        }
+
+        return array_values(array_unique($missing));
     }
 
     /**

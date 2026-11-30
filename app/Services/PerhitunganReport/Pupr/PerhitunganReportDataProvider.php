@@ -102,7 +102,7 @@ class PerhitunganReportDataProvider
     private function prepareArchivementData(Collection $reports): Collection
     {
         return $reports
-            ->filter(fn ($report) => $report->month == $this->lastInputMonth)
+            ->filter(fn ($report) => (int) $report->year === (int) $this->year && (int) $report->month === (int) $this->lastInputMonth)
             ->keyBy('master_report_id')
             ->map(fn ($report) => collect([
                 'master_report_id' => $report->master_report_id,

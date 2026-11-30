@@ -34,7 +34,15 @@ class HitungJob implements ShouldQueue
     {
         $isBaselineYear = RekapInputTahunans::where('year', $this->year)
             ->where('is_baseline', true)
-            ->exists();
+            ->exists() || (
+                PerhitunganReports::where('year', $this->year)
+                    ->where('month', $this->month)
+                    ->where('is_baseline', true)
+                    ->exists() &&
+                ! TransaksiInputs::where('year', $this->year)
+                    ->where('is_baseline', false)
+                    ->exists()
+            );
 
         if ($isBaselineYear) {
             Log::info("HitungJob skipped: year {$this->year} is marked as baseline.");

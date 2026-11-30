@@ -79,7 +79,7 @@ class FormulaHelper
         }
 
         // Check for division by zero pattern
-        if (preg_match('/\/\s*0(\.0+)?/', $formula)) {
+        if (preg_match('/\/\s*0+(?:\.0+)?(?![0-9.])/', $formula)) {
             throw new \InvalidArgumentException('Potential division by zero in formula');
         }
     }

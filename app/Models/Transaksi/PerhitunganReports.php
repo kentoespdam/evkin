@@ -94,19 +94,23 @@ class PerhitunganReports extends Model
     public static function getPerhitunganReports(int $year, ?int $reportTypeId, ?string $search, bool $includeLastDecember = false): Collection
     {
         $query = self::with('masterReport')
-            ->where('year', $year)
-            ->whereHas(
-                'masterReport',
-                fn ($q) => $q->where('report_type_id', $reportTypeId)
-            );
+            ->where(function ($q) use ($year, $reportTypeId, $includeLastDecember) {
+                $q->where(function ($sub) use ($year, $reportTypeId) {
+                    $sub->where('year', $year)
+                        ->whereHas(
+                            'masterReport',
+                            fn ($mr) => $mr->where('report_type_id', $reportTypeId)
+                        );
+                });
 
-        if ($includeLastDecember) {
-            $query->orWhere(function ($q) use ($year, $reportTypeId) {
-                $q->where('year', $year - 1)
-                    ->where('month', 12)
-                    ->whereHas('masterReport', fn ($inner) => $inner->where('report_type_id', $reportTypeId));
+                if ($includeLastDecember) {
+                    $q->orWhere(function ($sub) use ($year, $reportTypeId) {
+                        $sub->where('year', $year - 1)
+                            ->where('month', 12)
+                            ->whereHas('masterReport', fn ($inner) => $inner->where('report_type_id', $reportTypeId));
+                    });
+                }
             });
-        }
 
         return $query->when(
             $search,

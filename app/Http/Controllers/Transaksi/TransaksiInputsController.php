@@ -71,7 +71,7 @@ class TransaksiInputsController extends Controller
     {
         $validated = $request->validated();
 
-        // Check if period is locked
+        // Check if period is locked or is marked as baseline
         $lock = LockTransaksiInputs::where('year', $validated['year'])
             ->where('month', $validated['month'])
             ->where('is_locked', true)
@@ -79,6 +79,15 @@ class TransaksiInputsController extends Controller
 
         if ($lock) {
             return redirect()->back()->with('error', 'Periode sudah dikunci, tidak dapat mengubah data');
+        }
+
+        $isBaselinePeriod = TransaksiInputs::where('year', $validated['year'])
+            ->where('month', $validated['month'])
+            ->where('is_baseline', true)
+            ->exists();
+
+        if ($isBaselinePeriod) {
+            return redirect()->back()->with('error', 'Periode ini berstatus baseline dan tidak dapat diubah melalui transaksi reguler');
         }
 
         $transaksiData = $this->prepareTransaksiData(
