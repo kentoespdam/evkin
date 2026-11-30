@@ -193,16 +193,21 @@ class HitungPerhitunganReportsHelper
      */
     private static function replaceKode(string $kode, array $inputs): string
     {
-        if (empty($inputs)) {
+        if (is_numeric($kode)) {
             return $kode;
         }
+
+        if (empty($inputs)) {
+            return '0';
+        }
+
         foreach ($inputs as $key => $value) {
             if ($key === $kode) {
                 return (string) $value;
             }
         }
 
-        return $kode;
+        return '0';
     }
 
     /**
@@ -217,8 +222,29 @@ class HitungPerhitunganReportsHelper
                 return;
             }
 
+            $year = $results[0]['year'] ?? null;
+            $month = $results[0]['month'] ?? null;
+            if ($year !== null && $month !== null) {
+                $baselineReportIds = PerhitunganReports::where('year', $year)
+                    ->where('month', $month)
+                    ->where('is_baseline', true)
+                    ->pluck('master_report_id')
+                    ->all();
+
+                if (! empty($baselineReportIds)) {
+                    $results = array_filter(
+                        $results,
+                        fn ($r) => ! in_array($r['master_report_id'], $baselineReportIds, true)
+                    );
+                }
+            }
+
+            if (empty($results)) {
+                return;
+            }
+
             PerhitunganReports::upsert(
-                $results,
+                array_values($results),
                 ['master_report_id', 'year', 'month'],
                 [
                     'desc_indicator',
