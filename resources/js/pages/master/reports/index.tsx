@@ -108,7 +108,15 @@ const useReportsFilter = (filters: ReportFilters) => {
 
 // Komponen Select yang dipisahkan untuk reusability
 const ReportTypeSelect = memo(
-	({ reportTypes, value, onChange }: { reportTypes: ReportType[]; value: string; onChange: (value: string) => void }) => (
+	({
+		reportTypes,
+		value,
+		onChange,
+	}: {
+		reportTypes: ReportType[];
+		value: string;
+		onChange: (value: string) => void;
+	}) => (
 		<Select value={value} onValueChange={onChange}>
 			<SelectTrigger className="w-fit">
 				<SelectValue placeholder="Filter berdasarkan Jenis Laporan" />
@@ -121,7 +129,7 @@ const ReportTypeSelect = memo(
 				))}
 			</SelectContent>
 		</Select>
-	)
+	),
 );
 ReportTypeSelect.displayName = "ReportTypeSelect";
 

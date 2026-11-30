@@ -12,14 +12,14 @@ const NilaiCells = memo(({ nilai, nilaiIndicator, nilaiBobot, templateName, titl
 	return (
 		<>
 			<TableCell className="border text-center" title={title}>
-				{nilai ? nilai : "-"}
+				{nilai !== undefined && nilai !== null ? nilai : "-"}
 			</TableCell>
 			<TableCell className="border text-center" title={title}>
-				{nilaiIndicator ? nilaiIndicator : "-"}
+				{nilaiIndicator !== undefined && nilaiIndicator !== null ? nilaiIndicator : "-"}
 			</TableCell>
 			{templateName === "TEMPLATE_PUPR" ? (
 				<TableCell className="border text-center" title={title}>
-					{nilaiBobot ? nilaiBobot : "-"}
+					{nilaiBobot !== undefined && nilaiBobot !== null ? nilaiBobot : "-"}
 				</TableCell>
 			) : null}
 		</>

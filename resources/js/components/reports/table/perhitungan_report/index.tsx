@@ -50,12 +50,7 @@ const PerhitunganReports = ({ masterReports, reportTypes, aspects, reports, year
 		<div className="grid gap-6 overflow-x-auto">
 			{groupedData.map((group) => (
 				<Table key={group.aspect.id} className="w-full">
-					<PerhitunganReportTableHeader
-						year={year}
-						months={months}
-						templateName={templateName}
-						lastMonth={lastMonth}
-					/>
+					<PerhitunganReportTableHeader year={year} months={months} templateName={templateName} lastMonth={lastMonth} />
 
 					<PerhitunganSections
 						groupedData={group}

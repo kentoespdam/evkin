@@ -65,11 +65,7 @@ export const RoleTableBody = memo(({ page, setId, setShowDeleteDialog }: RoleTab
 					>
 						<TableCell className="text-center font-semibold text-muted-foreground">{item.no}</TableCell>
 						<TableCell className="w-30 text-center">
-							<TableAction
-								row={item}
-								setId={setId}
-								setShowDeleteDialog={setShowDeleteDialog}
-							/>
+							<TableAction row={item} setId={setId} setShowDeleteDialog={setShowDeleteDialog} />
 						</TableCell>
 						<TableCell>
 							<div className="flex items-center gap-4">

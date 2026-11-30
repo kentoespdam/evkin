@@ -59,7 +59,8 @@ export const usePerhitunganData = (
 
 		// Cari bulan terakhir yang memiliki data pada tahun yang dipilih
 		// Find the last month that has data for the selected year
-		const lastMonth = reports.length > 0 ? Math.max(...reports.filter((r) => r.year === year).map((r) => r.month)) : 0;
+		const currentYearReports = reports.filter((r) => r.year === year);
+		const lastMonth = currentYearReports.length > 0 ? Math.max(...currentYearReports.map((r) => r.month)) : 0;
 
 		// OPT-01: Build index for O(1) lookup instead of O(n) nested loop
 		// Group reports by masterReportId for fast access

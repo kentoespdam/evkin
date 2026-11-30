@@ -29,6 +29,7 @@ export interface PerhitunganReportDetail {
 	nilaiArchivement: number;
 	nilaiArchivementIndicator: number;
 	nilaiBobotArchivement: number;
+	isBaseline?: boolean;
 }
 
 export interface PerhitunganReportProps {
@@ -36,6 +37,7 @@ export interface PerhitunganReportProps {
 	reportTypes: ReportType[];
 	aspects: Aspect[];
 	reports: PerhitunganReportDetail[];
+	missingPrevWarnings?: string[];
 	templateName: string;
 	jenisReport?: ReportType;
 	filters: PerhitunganReportFilters;

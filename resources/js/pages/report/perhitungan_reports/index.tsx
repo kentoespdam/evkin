@@ -1,6 +1,8 @@
-import { Head } from "@inertiajs/react";
+import { Head, Link } from "@inertiajs/react";
+import { AlertCircle } from "lucide-react";
 import { useMemo } from "react";
 import PerhitunganReports from "@/components/reports/table/perhitungan_report";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import AppLayout from "@/layouts/app-layout";
 import type { BreadcrumbItem } from "@/types";
@@ -12,13 +14,43 @@ const breadcrumbs: BreadcrumbItem[] = [
 	{ title: "Laporan", href: "#" },
 ];
 
-const ReportPerhitungan = ({ masterReports, reportTypes, aspects, reports, filters }: PerhitunganReportProps) => {
-	const jenisReport = useMemo(() => reportTypes.find((rt) => rt.id === filters.report_type_id) ?? reportTypes[0], [filters, reportTypes]);
+const ReportPerhitungan = ({
+	masterReports,
+	reportTypes,
+	aspects,
+	reports,
+	missingPrevWarnings,
+	filters,
+}: PerhitunganReportProps) => {
+	const jenisReport = useMemo(
+		() => reportTypes.find((rt) => rt.id === filters.report_type_id) ?? reportTypes[0],
+		[filters, reportTypes],
+	);
 
 	return (
 		<AppLayout breadcrumbs={breadcrumbs}>
 			<Head title="Laporan Perhitungan" />
 			<div className="flex flex-col gap-6 p-4">
+				{missingPrevWarnings && missingPrevWarnings.length > 0 && (
+					<Alert variant="destructive">
+						<AlertCircle className="h-4 w-4" />
+						<AlertTitle>Perhatian: Parameter Pembanding Tahun Lalu Belum Diisi!</AlertTitle>
+						<AlertDescription className="flex items-center justify-between gap-4 mt-1">
+							<span>
+								Terdapat parameter pembanding Desember {filters.year - 1} yang belum diatur:{" "}
+								<strong>{missingPrevWarnings.join(", ")}</strong>. Indikator pertumbuhan yang bergantung pada parameter
+								ini akan bernilai 0.
+							</span>
+							<Link
+								href={`/master/baseline?year=${filters.year - 1}&tab=prev`}
+								className="whitespace-nowrap font-semibold underline hover:text-white"
+							>
+								Atur Parameter Sekarang &rarr;
+							</Link>
+						</AlertDescription>
+					</Alert>
+				)}
+
 				<Card>
 					<CardHeader className="gap-2 sm:flex-row sm:items-center sm:justify-between">
 						<div className="space-y-1">

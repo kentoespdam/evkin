@@ -193,9 +193,7 @@ const AspectsForm = ({ data, reportTypes }: AspectsFormProps) => {
 										</p>
 									)}
 									{!errors.weight && (
-										<p className="text-xs text-muted-foreground mt-1.5">
-											Bobot aspek ini dalam perhitungan total
-										</p>
+										<p className="text-xs text-muted-foreground mt-1.5">Bobot aspek ini dalam perhitungan total</p>
 									)}
 								</Field>
 							</div>

@@ -26,7 +26,8 @@ const DeleteDialog = ({ formAction, showDeleteDialog, setShowDeleteDialog }: Del
 			<DialogContent>
 				<DialogTitle>Apakah Anda yakin ingin menghapus peran ini?</DialogTitle>
 				<DialogDescription>
-					Setelah peran ini dihapus, semua sumber daya dan data terkait juga akan dihapus secara permanen. Silakan ketik <code>DELETE</code> untuk mengonfirmasi penghapusan permanen peran ini.
+					Setelah peran ini dihapus, semua sumber daya dan data terkait juga akan dihapus secara permanen. Silakan ketik{" "}
+					<code>DELETE</code> untuk mengonfirmasi penghapusan permanen peran ini.
 				</DialogDescription>
 
 				<Form

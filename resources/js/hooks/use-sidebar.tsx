@@ -96,6 +96,11 @@ export const useSidebarConfig = (): SidebarConfig => {
 						href: master.reports().url,
 						icon: MemoizedIcons.FileTextIcon,
 					},
+					{
+						title: "Setup Baseline",
+						href: master.baseline().url,
+						icon: MemoizedIcons.FileClockIcon,
+					},
 				],
 			},
 		];
