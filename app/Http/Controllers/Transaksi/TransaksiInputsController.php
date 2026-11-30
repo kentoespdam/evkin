@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Transaksi;
 
+use App\Helpers\RecalcCascadeHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Transaksi\TransaksiInputsRequest;
 use App\Http\Resources\LockTransaksiInputsCollection;
 use App\Http\Resources\RoleInputsCollection;
 use App\Http\Resources\TransaksiInputsCollection;
-use App\Jobs\HitungJob;
 use App\Models\Master\RoleInputs;
 use App\Models\Transaksi\LockTransaksiInputs;
 use App\Models\Transaksi\TransaksiInputs;
@@ -94,7 +94,7 @@ class TransaksiInputsController extends Controller
             ['periode', 'nilai']
         );
 
-        HitungJob::dispatch($validated['year'], $validated['month']);
+        RecalcCascadeHelper::dispatchFrom($validated['year'], $validated['month']);
 
         return redirect()->route('transaksi.inputs', [
             'year' => $validated['year'],
