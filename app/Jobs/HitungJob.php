@@ -4,9 +4,11 @@ namespace App\Jobs;
 
 use App\Helpers\HitungInputTahunanHelper;
 use App\Helpers\HitungPerhitunganReportsHelper;
+use App\Models\Transaksi\RekapInputTahunans;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\Log;
 
 class HitungJob implements ShouldQueue
 {
@@ -30,6 +32,16 @@ class HitungJob implements ShouldQueue
      */
     public function handle(): void
     {
+        $isBaselineYear = RekapInputTahunans::where('year', $this->year)
+            ->where('is_baseline', true)
+            ->exists();
+
+        if ($isBaselineYear) {
+            Log::info("HitungJob skipped: year {$this->year} is marked as baseline.");
+
+            return;
+        }
+
         // First, calculate yearly input totals - must complete before reports
         HitungInputTahunanHelper::calculate($this->year);
 

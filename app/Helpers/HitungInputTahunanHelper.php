@@ -25,6 +25,7 @@ class HitungInputTahunanHelper
 
             // Get all transaction inputs for the specified year
             $transactionInputs = TransaksiInputs::where('year', $year)
+                ->where('is_baseline', false)
                 ->get()
                 ->sortBy('periode');
 
@@ -98,8 +99,27 @@ class HitungInputTahunanHelper
                 return;
             }
 
+            $year = $results[0]['year'] ?? null;
+            if ($year !== null) {
+                $baselineInputIds = RekapInputTahunans::where('year', $year)
+                    ->where('is_baseline', true)
+                    ->pluck('master_input_id')
+                    ->all();
+
+                if (! empty($baselineInputIds)) {
+                    $results = array_filter(
+                        $results,
+                        fn ($r) => ! in_array($r['master_input_id'], $baselineInputIds, true)
+                    );
+                }
+            }
+
+            if (empty($results)) {
+                return;
+            }
+
             RekapInputTahunans::upsert(
-                $results,
+                array_values($results),
                 ['master_input_id', 'year'],
                 ['seq', 'kode', 'description', 'satuan', 'master_source_id', 'nilai']
             );
