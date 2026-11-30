@@ -70,3 +70,10 @@ pnpm-debug.log*
 Homestead.json
 Homestead.yaml
 debug.json
+
+/graphify-out/cache
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key

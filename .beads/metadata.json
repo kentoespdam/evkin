@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "evkin",
+  "project_id": "94b4080a-b82f-46a1-8542-4dd4042ca39e"
+}
