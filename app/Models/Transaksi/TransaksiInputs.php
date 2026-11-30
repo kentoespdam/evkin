@@ -22,9 +22,18 @@ class TransaksiInputs extends Model
         'master_input_id',
         'nilai',
         'is_locked',
+        'is_baseline',
     ];
 
     protected $hidden = ['created_at', 'updated_at'];
+
+    protected function casts(): array
+    {
+        return [
+            'is_locked' => 'boolean',
+            'is_baseline' => 'boolean',
+        ];
+    }
 
     public function masterInput()
     {

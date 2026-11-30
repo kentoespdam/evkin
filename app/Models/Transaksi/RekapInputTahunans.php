@@ -25,9 +25,17 @@ class RekapInputTahunans extends Model
         'master_input_id',
         'year',
         'nilai',
+        'is_baseline',
     ];
 
     protected $hidden = ['created_at', 'updated_at'];
+
+    protected function casts(): array
+    {
+        return [
+            'is_baseline' => 'boolean',
+        ];
+    }
 
     public function masterSource()
     {

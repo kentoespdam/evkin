@@ -33,9 +33,17 @@ class PerhitunganReports extends Model
         'nilai_archivement_indicator',
         'formula_nilai_bobot_archivement',
         'nilai_bobot_archivement',
+        'is_baseline',
     ];
 
     protected $hidden = ['created_at'];
+
+    protected function casts(): array
+    {
+        return [
+            'is_baseline' => 'boolean',
+        ];
+    }
 
     public function masterReport()
     {
