@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Master\AspectsController;
+use App\Http\Controllers\Master\BaselineInputController;
 use App\Http\Controllers\Master\MasterInputsController;
 use App\Http\Controllers\Master\MasterReportsController;
 use App\Http\Controllers\Master\MasterSourcesController;
@@ -76,6 +77,10 @@ Route::middleware(['auth', 'role:'.config('master.allowed_roles')])->group(funct
             Route::get('{report}/edit', [MasterReportsController::class, 'edit'])->name('master.reports.edit');
             Route::patch('{report}', [MasterReportsController::class, 'update'])->name('master.reports.update');
             Route::delete('{report}', [MasterReportsController::class, 'destroy'])->name('master.reports.destroy');
+        });
+        Route::group(['prefix' => 'baseline'], function () {
+            Route::get('', [BaselineInputController::class, 'index'])->name('master.baseline');
+            Route::post('', [BaselineInputController::class, 'store'])->name('master.baseline.store');
         });
     });
 });

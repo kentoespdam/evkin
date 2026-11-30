@@ -20,11 +20,22 @@ class RoleHelper
             return false;
         }
 
-        if (is_array($roleIds)) {
-            return in_array($user->role_id, $roleIds);
+        $allowed = [];
+        $items = is_array($roleIds) ? $roleIds : [$roleIds];
+        foreach ($items as $item) {
+            if (is_string($item) && str_contains($item, ',')) {
+                foreach (explode(',', $item) as $part) {
+                    $trimmed = trim($part);
+                    if ($trimmed !== '') {
+                        $allowed[] = (int) $trimmed;
+                    }
+                }
+            } else {
+                $allowed[] = (int) $item;
+            }
         }
 
-        return $user->role->id == $roleIds;
+        return in_array((int) $user->role_id, $allowed, true);
     }
 
     /**
