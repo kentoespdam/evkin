@@ -32,6 +32,7 @@ class PerhitunganReportsResource extends JsonResource
             'nilaiArchivementIndicator' => $this->nilai_archivement_indicator,
             'formulaNilaiBobotArchivement' => $this->formula_nilai_bobot_archivement,
             'nilaiBobotArchivement' => $this->nilai_bobot_archivement,
+            'isBaseline' => (bool) $this->is_baseline,
         ];
     }
 }

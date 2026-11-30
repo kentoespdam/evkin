@@ -13,6 +13,7 @@ use App\Models\Master\Aspects;
 use App\Models\Master\MasterReports;
 use App\Models\Master\ReportTypes;
 use App\Models\Transaksi\PerhitunganReports;
+use App\Services\Baseline\BaselinePrevExtractor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -36,11 +37,14 @@ class PerhitunganReportsController extends Controller
         $reports = PerhitunganReports::getPerhitunganReports($year, $reportTypeId, $request->search, includeLastDecember: true);
         $aspects = Aspects::where('report_type_id', $reportTypeId)->get();
 
+        $missingPrevWarnings = BaselinePrevExtractor::getMissingPrevTokens($year - 1);
+
         return Inertia::render('report/perhitungan_reports/index', [
             'masterReports' => new MasterReportsCollection($masterReports),
             'reportTypes' => new ReportTypesCollection(ReportTypes::all()),
             'aspects' => new AspectsCollection($aspects),
             'reports' => new PerhitunganReportsCollection($reports),
+            'missingPrevWarnings' => $missingPrevWarnings,
             'filters' => [
                 'report_type_id' => $request->report_type_id ?? $defaultReportTypeSqid,
                 'aspect_id' => $request->aspect_id ?? '',

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Master\AspectsController;
 use App\Http\Controllers\Master\BaselineInputController;
+use App\Http\Controllers\Master\BaselineReportController;
 use App\Http\Controllers\Master\MasterInputsController;
 use App\Http\Controllers\Master\MasterReportsController;
 use App\Http\Controllers\Master\MasterSourcesController;
@@ -81,6 +82,9 @@ Route::middleware(['auth', 'role:'.config('master.allowed_roles')])->group(funct
         Route::group(['prefix' => 'baseline'], function () {
             Route::get('', [BaselineInputController::class, 'index'])->name('master.baseline');
             Route::post('', [BaselineInputController::class, 'store'])->name('master.baseline.store');
+            Route::post('prev', [BaselineInputController::class, 'storePrev'])->name('master.baseline.prev');
+            Route::post('reports', [BaselineReportController::class, 'store'])->name('master.baseline.reports');
+            Route::delete('reports/{year}', [BaselineReportController::class, 'destroy'])->name('master.baseline.reports.destroy');
         });
     });
 });

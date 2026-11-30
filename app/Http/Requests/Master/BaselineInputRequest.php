@@ -30,13 +30,17 @@ class BaselineInputRequest extends FormRequest
 
         if ($this->has('desember_nilais') && is_array($this->input('desember_nilais'))) {
             $this->merge([
-                'desember_nilais' => array_map(fn ($val) => (float) $val, $this->input('desember_nilais')),
+                'desember_nilais' => array_map(function ($val) {
+                    return ($val === '' || $val === null) ? null : (float) $val;
+                }, $this->input('desember_nilais')),
             ]);
         }
 
         if ($this->has('rekap_nilais') && is_array($this->input('rekap_nilais'))) {
             $this->merge([
-                'rekap_nilais' => array_map(fn ($val) => (float) $val, $this->input('rekap_nilais')),
+                'rekap_nilais' => array_map(function ($val) {
+                    return ($val === '' || $val === null) ? null : (float) $val;
+                }, $this->input('rekap_nilais')),
             ]);
         }
     }
@@ -48,7 +52,9 @@ class BaselineInputRequest extends FormRequest
             'master_input_ids' => ['required', 'array'],
             'master_input_ids.*' => ['required', 'exists:master_inputs,id'],
             'desember_nilais' => ['required', 'array'],
+            'desember_nilais.*' => ['nullable', 'numeric'],
             'rekap_nilais' => ['required', 'array'],
+            'rekap_nilais.*' => ['nullable', 'numeric'],
         ];
     }
 }
