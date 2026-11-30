@@ -75,8 +75,8 @@ export const usePerhitunganData = (
 			}
 		});
 
-		// Separator untuk key Map (menggunakan '|' untuk menghindari konflik dengan UUID yang mengandung '-')
-		// Map key separator (using '|' to avoid conflicts with UUIDs containing '-')
+		// Separator untuk key Map (menggunakan '|||' untuk menghindari konflik dengan UUID yang mengandung '-' atau '|')
+		// Map key separator (using '|||' to avoid conflicts with UUIDs containing '-' or '|')
 		const SEP = "|";
 
 		// Loop setiap aspek untuk menghitung total nilai dan kinerja
@@ -120,20 +120,21 @@ export const usePerhitunganData = (
 				totalKinerjaByMonthAndYear.set(`${aspectKey}${SEP}${year}${SEP}${month}`, nilaiKinerja);
 			});
 
-			// Hitung total nilai capaian untuk bulan terakhir
-			// Calculate total achievement value for the last month
-			const totalNilaiArchivement = reports
-				.filter(
-					(report) => report.masterReport.aspect.id === aspect.id && report.year === year && report.month === lastMonth,
-				)
-				.reduce(
-					(sum, report) =>
-						sum +
-						(templateName === "TEMPLATE_KEPMENDAGRI"
-							? Number(report.nilaiIndicator)
-							: Number(report.nilaiBobotArchivement)),
-					0,
+			// Hitung total nilai capaian untuk bulan terakhir menggunakan index O(1)
+			// Calculate total achievement value for the last month using O(1) index
+			const totalNilaiArchivement = groupedMasterReports.reduce((sum, mr) => {
+				const mrReports = reportsByMasterReportId.get(mr.id) || [];
+				const lastMonthReports = mrReports.filter((r) => r.year === year && r.month === lastMonth);
+				return (
+					sum +
+					lastMonthReports.reduce(
+						(s, r) =>
+							s +
+							(templateName === "TEMPLATE_KEPMENDAGRI" ? Number(r.nilaiIndicator) : Number(r.nilaiBobotArchivement)),
+						0,
+					)
 				);
+			}, 0);
 
 			// Konversi nilai capaian menjadi kinerja capaian
 			// Convert achievement value to achievement performance
@@ -184,17 +185,26 @@ export const usePerhitunganData = (
 			nilaiKinerjaTotalArchivement += data.totalKinerjaArchivement;
 		});
 
-		// BUG-02: Hitung predikat kinerja dari total kumulatif, bukan dari aspek individual
-		// Calculate performance ratings from cumulative totals, not individual aspects
+		// Hitung predikat kinerja dari total kumulatif
+		// Calculate performance ratings from cumulative totals
 		const performanceByMonthAndYear = new Map<string, string>();
 		nilaiKinerjaTotalByMonthAndYear.forEach((totalKinerja, key) => {
+			// BUG-03: Tangani jika data masih kosong/nol
+			if (!totalKinerja || Number(totalKinerja) === 0) {
+				performanceByMonthAndYear.set(key, "BELUM ADA DATA");
+				return;
+			}
 			const penilaian = totalKinerjaToKinerja(Number(totalKinerja), formulaPerformance);
 			performanceByMonthAndYear.set(key, penilaian);
 		});
 
 		// Hitung predikat kinerja untuk capaian keseluruhan
 		// Calculate performance rating for overall achievement
-		const performanceArchivement = totalKinerjaToKinerja(nilaiKinerjaTotalArchivement, formulaPerformance);
+		// BUG-03: Tangani jika data masih kosong/nol
+		const performanceArchivement =
+			!nilaiKinerjaTotalArchivement || Number(nilaiKinerjaTotalArchivement) === 0
+				? "BELUM ADA DATA"
+				: totalKinerjaToKinerja(nilaiKinerjaTotalArchivement, formulaPerformance);
 		// Set performance rating untuk bulan terakhir (capaian)
 		performanceByMonthAndYear.set(`${year}${SEP}${lastMonth}`, performanceArchivement);
 

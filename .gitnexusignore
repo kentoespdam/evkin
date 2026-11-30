@@ -1,0 +1,18 @@
+# PHP and JavaScript dependencies
+/vendor/
+/node_modules/
+
+# Compiled and published frontend assets
+/public/build/
+/public/hot
+/public/storage/
+/public/vendor/
+
+# Runtime data and local analysis output
+/storage/
+/.gitnexus/
+/graphify-out/
+
+# Editor metadata
+/.idea/
+/.fleet/

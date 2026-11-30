@@ -1,0 +1,41 @@
+# Dependencies and generated frontend assets
+/vendor/
+/node_modules/
+/public/build/
+/public/hot
+/public/storage/
+/public/vendor/
+
+# Runtime data and local analysis output
+/storage/
+/.gitnexus/
+/graphify-out/
+/.dolt/
+*.db
+
+# Local secrets and machine-specific files
+/.env
+/.env.*
+/auth.json
+/.beads-credential-key
+
+# Editor metadata
+/.idea/
+/.fleet/
+/.vscode/
+/.phpunit.result.cache
+/Homestead.json
+/Homestead.yaml
+/npm-debug.log
+/yarn-error.log
+
+# Static media is not useful to the code knowledge graph
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.ico
+*.bmp
+*.tiff
+*.pdf
